@@ -701,9 +701,19 @@
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Products are returned as summaries without attributes\", function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
+                  "    products.forEach(product => {",
+                  "        pm.expect(product).to.include.all.keys(\"id\", \"name\", \"description\", \"brand\", \"manufacturer\", \"price\", \"category\", \"subcategory\", \"quantity\");",
+                  "        pm.expect(product).to.not.have.property(\"attributes\");",
+                  "    });",
                   "});"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {}
               }
             }
           ],
@@ -751,9 +761,19 @@
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Product is returned with details and attributes\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.id).to.eql(1);",
+                  "    pm.expect(product.brand).to.be.a(\"string\").that.is.not.empty;",
+                  "    pm.expect(product.manufacturer).to.be.a(\"string\").that.is.not.empty;",
+                  "    pm.expect(product.subcategory).to.be.a(\"string\").that.is.not.empty;",
+                  "    pm.expect(product.attributes).to.be.an(\"array\");",
                   "});"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {}
               }
             }
           ],
@@ -781,6 +801,58 @@
           "response": []
         },
         {
+          "name": "get product by id - with attributes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Product attributes are returned in order\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.name).to.eql(\"Laptop\");",
+                  "    pm.expect(product.brand).to.eql(\"Lenovo\");",
+                  "    pm.expect(product.manufacturer).to.eql(\"Lenovo\");",
+                  "    pm.expect(product.category).to.eql(\"ELECTRONICS\");",
+                  "    pm.expect(product.subcategory).to.eql(\"COMPUTERS\");",
+                  "    pm.expect(product.attributes).to.eql([",
+                  "        { key: \"RAM\", value: \"16 GB\" },",
+                  "        { key: \"Storage\", value: \"512 GB\" }",
+                  "    ]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "get by ids",
           "event": [
             {
@@ -789,9 +861,19 @@
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Products are returned as summaries without attributes\", function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.have.lengthOf(3);",
+                  "    products.forEach(product => {",
+                  "        pm.expect(product).to.include.all.keys(\"brand\", \"manufacturer\", \"subcategory\");",
+                  "        pm.expect(product).to.not.have.property(\"attributes\");",
+                  "    });",
                   "});"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {}
               }
             }
           ],
@@ -877,6 +959,22 @@
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const product = pm.response.json();",
+                  "pm.collectionVariables.set(\"createdProductId\", product.id);",
+                  "",
+                  "pm.test(\"Product is created with the requested fields\", function () {",
+                  "    const request = JSON.parse(pm.request.body.raw);",
+                  "    pm.expect(product.id).to.be.a(\"number\");",
+                  "    pm.expect(product.name).to.eql(request.name);",
+                  "    pm.expect(product.description).to.eql(request.description);",
+                  "    pm.expect(product.brand).to.eql(request.brand);",
+                  "    pm.expect(product.manufacturer).to.eql(request.manufacturer);",
+                  "    pm.expect(product.category).to.eql(request.category);",
+                  "    pm.expect(product.subcategory).to.eql(request.subcategory);",
+                  "    pm.expect(product.quantity).to.eql(request.quantity);",
+                  "    pm.expect(product.attributes).to.eql(request.attributes);",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -895,7 +993,347 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"price\": 13,\n    \"category\": \"ELECTRONICS\",\n    \"quantity\": 3\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get product by id - created",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Created product attributes are persisted\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.id).to.eql(Number(pm.collectionVariables.get(\"createdProductId\")));",
+                  "    pm.expect(product.attributes).to.eql([",
+                  "        { key: \"Color\", value: \"Blue\" },",
+                  "        { key: \"Length\", value: \"90 cm\" }",
+                  "    ]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product/{{createdProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product",
+                "{{createdProductId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - without attributes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Attributes default to an empty list\", function () {",
+                  "    pm.expect(pm.response.json().attributes).to.eql([]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Training Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - blank attribute key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"\",\n            \"value\": \"Blue\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - null attribute",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        null\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - missing brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - missing manufacturer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add product - subcategory from another category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Subcategory mismatch is reported\", function () {",
+                  "    const result = pm.response.json();",
+                  "    pm.expect(result.resultType).to.eql(\"ERROR\");",
+                  "    pm.expect(result.message).to.eql(\"Subcategory does not belong to the selected category.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"OFFICE\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1020,6 +1458,19 @@
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Product is updated with the requested fields\", function () {",
+                  "    const request = JSON.parse(pm.request.body.raw);",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.id).to.eql(request.id);",
+                  "    pm.expect(product.name).to.eql(request.name);",
+                  "    pm.expect(product.description).to.eql(request.description);",
+                  "    pm.expect(product.brand).to.eql(request.brand);",
+                  "    pm.expect(product.manufacturer).to.eql(request.manufacturer);",
+                  "    pm.expect(product.category).to.eql(request.category);",
+                  "    pm.expect(product.subcategory).to.eql(request.subcategory);",
+                  "    pm.expect(product.attributes).to.eql(request.attributes);",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1038,7 +1489,209 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"quantity\": 9\n}",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get product by id - after update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Updated product is returned, not a stale cached version\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.name).to.eql(\"Dark Saber\");",
+                  "    pm.expect(product.brand).to.eql(\"Razer\");",
+                  "    pm.expect(product.manufacturer).to.eql(\"Razer\");",
+                  "    pm.expect(product.subcategory).to.eql(\"GAMING\");",
+                  "    pm.expect(product.attributes).to.eql([",
+                  "        { key: \"Color\", value: \"Black\" },",
+                  "        { key: \"Connectivity\", value: \"Wireless\" }",
+                  "    ]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update product - clear attributes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Attributes are removed\", function () {",
+                  "    pm.expect(pm.response.json().attributes).to.eql([]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": {{createdProductId}},\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update product - blank attribute value",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \" \"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update product - subcategory from another category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Subcategory mismatch is reported\", function () {",
+                  "    const result = pm.response.json();",
+                  "    pm.expect(result.resultType).to.eql(\"ERROR\");",
+                  "    pm.expect(result.message).to.eql(\"Subcategory does not belong to the selected category.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"OFFICE\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1946,6 +2599,12 @@
           "response": []
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "createdProductId",
+      "value": ""
     }
   ]
 }

@@ -165,6 +165,19 @@ public class ProductControllerTest extends BaseControllerTest {
 
     @Test
     @WithMockManager
+    void addProductWithSubcategoryFromAnotherCategory() throws Exception {
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, 5, null);
+        when(addProductCommandService.execute(request.toCommand())).thenAnswer(invocation -> request.toCommand().toDomainModel());
+        mockMvc.perform(
+                post("/product")
+                        .content(bodyOf(request))
+                        .contentType(MediaType.APPLICATION_JSON)
+        ).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Subcategory does not belong to the selected category."));
+    }
+
+    @Test
+    @WithMockManager
     void addProductWithoutManufacturer() throws Exception {
         var request = new AddProductRequest("desk", "An office desk", "Ikea", null, 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5, null);
         mockMvc.perform(
