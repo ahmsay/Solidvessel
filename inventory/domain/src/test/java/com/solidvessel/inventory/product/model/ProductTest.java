@@ -1,5 +1,6 @@
 package com.solidvessel.inventory.product.model;
 
+import com.solidvessel.inventory.common.exception.InventoryDomainException;
 import com.solidvessel.inventory.product.service.command.UpdateProductCommand;
 import org.junit.jupiter.api.Test;
 
@@ -120,8 +121,21 @@ public class ProductTest {
 
     @Test
     void rejectsSubcategoryFromAnotherCategory() {
-        assertThrows(IllegalArgumentException.class, () -> Product.newProduct("phone", "A mobile phone", "Samsung", "Samsung Electronics", 500D,
+        var exception = assertThrows(InventoryDomainException.class, () -> Product.newProduct("phone", "A mobile phone", "Samsung", "Samsung Electronics", 500D,
                 ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, 2, List.of()));
+        assertEquals("Subcategory does not belong to the selected category.", exception.getMessage());
+    }
+
+    @Test
+    void updateRejectsSubcategoryFromAnotherCategoryWithoutChangingProduct() {
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).build();
+        var command = new UpdateProductCommand(1L, "phone", null, "Samsung", "Samsung Electronics", 500D, ProductCategory.ELECTRONICS,
+                ProductSubcategory.OFFICE, 2, List.of());
+
+        assertThrows(InventoryDomainException.class, () -> product.update(command));
+        assertEquals("shirt", product.getName());
+        assertEquals(ProductCategory.CLOTHING, product.getCategory());
+        assertEquals(ProductSubcategory.MENS_CLOTHING, product.getSubcategory());
     }
 
     @Test

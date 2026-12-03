@@ -1,5 +1,6 @@
 package com.solidvessel.inventory.product.model;
 
+import com.solidvessel.inventory.common.exception.InventoryDomainException;
 import com.solidvessel.inventory.product.service.command.UpdateProductCommand;
 import com.solidvessel.shared.model.DomainModel;
 import lombok.AllArgsConstructor;
@@ -53,13 +54,13 @@ public class Product extends DomainModel {
     }
 
     public void update(UpdateProductCommand command) {
+        validateSubcategory(command.category(), command.subcategory());
         this.name = command.name();
         this.description = command.description();
         this.brand = command.brand();
         this.manufacturer = command.manufacturer();
         this.price = command.price();
         this.category = command.category();
-        validateSubcategory(command.category(), command.subcategory());
         this.subcategory = command.subcategory();
         this.quantity = command.quantity();
         this.attributes = command.attributes();
@@ -67,7 +68,7 @@ public class Product extends DomainModel {
 
     private static void validateSubcategory(ProductCategory category, ProductSubcategory subcategory) {
         if (subcategory != null && !subcategory.belongsTo(category)) {
-            throw new IllegalArgumentException("Subcategory does not belong to the selected category.");
+            throw new InventoryDomainException("Subcategory does not belong to the selected category.");
         }
     }
 
