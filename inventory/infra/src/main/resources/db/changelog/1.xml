@@ -29,6 +29,18 @@
                 value           text         not null,
                 primary key (product_id, attribute_order)
             );
+            create sequence warehouse_seq start 1 increment 1;
+            create table warehouse
+            (
+                id                 bigint       not null default nextval('warehouse_seq'::regclass) primary key,
+                created_date       timestamp    not null default now(),
+                last_modified_date timestamp,
+                version            int          not null default 0,
+                name               varchar(150) not null,
+                country            varchar(50)  not null,
+                city               varchar(100) not null,
+                zip_code           varchar(10)  not null
+            );
         </sql>
     </changeSet>
 </databaseChangeLog>

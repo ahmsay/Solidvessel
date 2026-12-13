@@ -62,7 +62,7 @@ The current inventory model only tracks product quantity and regional availabili
 
 Add:
 
-**3.1** Warehouses  
+**3.1** ~~Warehouses~~  
 **3.2** Storage locations  
 **3.3** Stock reservations  
 **3.4** Stock movements  
