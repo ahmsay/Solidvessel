@@ -31,7 +31,7 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
 
     @Test
     void saveProduct() {
-        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, List.of());
+        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of());
         var jpaEntity = productDBAdapter.save(product);
         assertEquals("macbook", jpaEntity.getName());
         assertEquals("A laptop", jpaEntity.getDescription());
@@ -41,7 +41,7 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
     @Test
     void saveAndUpdateProductAttributes() {
         var attributes = List.of(new ProductAttribute("RAM", "16 GB"), new ProductAttribute("Storage", "512 GB"), new ProductAttribute("Color", "Silver"));
-        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, attributes));
+        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, attributes));
         testEntityManager.flush();
         testEntityManager.clear();
 
@@ -49,7 +49,7 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
         assertEquals(attributes, product.getAttributes());
 
         var updatedAttributes = List.of(new ProductAttribute("Color", "Black"));
-        product.update(new UpdateProductCommand(product.getId(), "macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, updatedAttributes));
+        product.update(new UpdateProductCommand(product.getId(), "macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, updatedAttributes));
         productDBAdapter.save(product);
         testEntityManager.flush();
         testEntityManager.clear();
@@ -58,28 +58,10 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
     }
 
     @Test
-    void savingBoughtProductsKeepsAttributes() {
-        var attributes = List.of(new ProductAttribute("RAM", "16 GB"), new ProductAttribute("Color", "Silver"));
-        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, attributes));
-        testEntityManager.flush();
-        testEntityManager.clear();
-
-        var products = productDBQueryAdapter.getByIdsWithAttributes(List.of(saved.getId()));
-        products.getFirst().decreaseQuantity(1);
-        productDBAdapter.saveProducts(products);
-        testEntityManager.flush();
-        testEntityManager.clear();
-
-        var product = productDBQueryAdapter.getById(saved.getId());
-        assertEquals(3, product.getQuantity());
-        assertEquals(attributes, product.getAttributes());
-    }
-
-    @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void handlesAttributesWithoutSurroundingTransaction() {
         var attributes = List.of(new ProductAttribute("RAM", "16 GB"));
-        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, attributes));
+        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, attributes));
         assertEquals(attributes, saved.getAttributes());
 
         var product = productDBQueryAdapter.getById(saved.getId());
@@ -87,12 +69,9 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
         assertEquals(List.of(), productDBQueryAdapter.getByIds(List.of(saved.getId())).getFirst().getAttributes());
 
         var updatedAttributes = List.of(new ProductAttribute("Color", "Black"));
-        product.update(new UpdateProductCommand(product.getId(), "macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, updatedAttributes));
+        product.update(new UpdateProductCommand(product.getId(), "macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, updatedAttributes));
         assertEquals(updatedAttributes, productDBAdapter.save(product).getAttributes());
 
-        var products = productDBQueryAdapter.getByIdsWithAttributes(List.of(saved.getId()));
-        products.getFirst().decreaseQuantity(1);
-        productDBAdapter.saveProducts(products);
         assertEquals(updatedAttributes, productDBQueryAdapter.getById(saved.getId()).getAttributes());
 
         productDBAdapter.delete(saved.getId());
@@ -100,7 +79,7 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
 
     @Test
     void deleteProductWithAttributes() {
-        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4,
+        var saved = productDBAdapter.save(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS,
                 List.of(new ProductAttribute("RAM", "16 GB"))));
         testEntityManager.flush();
         testEntityManager.clear();
@@ -112,22 +91,15 @@ public class ProductDBAdapterTest extends BaseDatabaseTest {
     }
 
     @Test
-    void saveProducts() {
-        var product1 = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 4, List.of());
-        var product2 = Product.newProduct("macnovel", "A novel laptop", "Lenovo", "Lenovo", 800D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 2, List.of());
-        productDBAdapter.saveProducts(List.of(product1, product2));
-    }
-
-    @Test
     void delete() {
-        var productJpaEntity = persistEntity(new ProductJpaEntity("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 3, List.of(), true));
+        var productJpaEntity = persistEntity(new ProductJpaEntity("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of(), true));
         productDBAdapter.delete(productJpaEntity.getId());
     }
 
     @Test
     void deleteByIds() {
-        var productJpaEntity1 = persistEntity(new ProductJpaEntity("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 3, List.of(), true));
-        var productJpaEntity2 = persistEntity(new ProductJpaEntity("shorts", "A pair of shorts", "Levi's", "Levi Strauss & Co.", 50D, ProductCategory.CLOTHING, ProductSubcategory.MENS_CLOTHING, 5, List.of(), true));
+        var productJpaEntity1 = persistEntity(new ProductJpaEntity("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of(), true));
+        var productJpaEntity2 = persistEntity(new ProductJpaEntity("shorts", "A pair of shorts", "Levi's", "Levi Strauss & Co.", 50D, ProductCategory.CLOTHING, ProductSubcategory.MENS_CLOTHING, List.of(), true));
         productDBAdapter.deleteByIds(List.of(productJpaEntity1.getId(), productJpaEntity2.getId()));
     }
 }

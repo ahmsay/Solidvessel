@@ -17,12 +17,11 @@ public record UpdateProductRequest(
         @NotNull Double price,
         @NotNull ProductCategory category,
         @NotNull ProductSubcategory subcategory,
-        @NotNull Integer quantity,
         List<@NotNull @Valid ProductAttributeRequest> attributes
 ) {
 
     public UpdateProductCommand toCommand() {
-        return new UpdateProductCommand(id, name, description, brand, manufacturer, price, category, subcategory, quantity,
+        return new UpdateProductCommand(id, name, description, brand, manufacturer, price, category, subcategory,
                 ProductAttributeRequest.toDomainModels(attributes));
     }
 }

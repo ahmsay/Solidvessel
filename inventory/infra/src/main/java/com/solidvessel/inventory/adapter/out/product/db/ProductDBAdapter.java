@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -24,13 +23,6 @@ public class ProductDBAdapter implements ProductPort {
     public Product save(Product product) {
         ProductJpaEntity productJpaEntity = productRepository.save(productJpaMapper.toJpaEntity(product));
         return productJpaMapper.toDomainModel(productJpaEntity);
-    }
-
-    @Override
-    public void saveProducts(List<Product> products) {
-        List<ProductJpaEntity> productJpaEntities = new ArrayList<>();
-        products.forEach(product -> productJpaEntities.add(productJpaMapper.toJpaEntity(product)));
-        productRepository.saveAll(productJpaEntities);
     }
 
     @Override

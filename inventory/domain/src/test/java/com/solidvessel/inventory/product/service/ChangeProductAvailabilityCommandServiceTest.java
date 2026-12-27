@@ -27,10 +27,10 @@ public class ChangeProductAvailabilityCommandServiceTest extends BaseUnitTest {
     void changeProductAvailability() {
         var command = new ChangeProductAvailabilityCommand(3L, false);
         var commandService = new ChangeProductAvailabilityCommandService(productQueryPort, productPort);
-        var product = Product.builder().id(2L).name("Oil").price(250D).category(ProductCategory.CLOTHING).quantity(5).build();
+        var product = Product.builder().id(2L).name("Oil").price(250D).category(ProductCategory.CLOTHING).build();
         when(productQueryPort.getById(3L)).thenReturn(product);
         var availability = commandService.execute(command);
-        verify(productPort).save(Product.builder().id(2L).name("Oil").price(250D).category(ProductCategory.CLOTHING).quantity(5).isAvailableInRegion(false).build());
+        verify(productPort).save(Product.builder().id(2L).name("Oil").price(250D).category(ProductCategory.CLOTHING).isAvailableInRegion(false).build());
         assertFalse(availability.getIsAvailable());
         assertEquals(UnavailableReason.NOT_AVAILABLE_IN_REGION, availability.getUnavailableReason());
     }

@@ -8,6 +8,6 @@ import java.util.List;
 
 public record UpdateProductCommand(Long id, String name, String description, String brand, String manufacturer, Double price,
                                    ProductCategory category,
-                                   ProductSubcategory subcategory, Integer quantity, List<ProductAttribute> attributes) {
+                                   ProductSubcategory subcategory, List<ProductAttribute> attributes) {
 
 }

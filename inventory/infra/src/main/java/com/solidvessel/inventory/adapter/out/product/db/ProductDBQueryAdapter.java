@@ -38,9 +38,4 @@ public class ProductDBQueryAdapter implements ProductQueryPort {
     public List<Product> getByIds(List<Long> ids) {
         return productRepository.findAllById(ids).stream().map(productJpaMapper::toSummaryDomainModel).toList();
     }
-
-    @Override
-    public List<Product> getByIdsWithAttributes(List<Long> ids) {
-        return productRepository.findWithAttributesByIdIn(ids).stream().map(productJpaMapper::toDomainModel).toList();
-    }
 }

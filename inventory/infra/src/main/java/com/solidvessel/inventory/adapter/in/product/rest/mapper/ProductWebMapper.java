@@ -11,9 +11,9 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface ProductWebMapper {
 
-    ProductResponse toResponse(Product product);
+    ProductResponse toResponse(Product product, Integer quantity);
 
-    ProductSummaryResponse toSummaryResponse(Product product);
+    ProductSummaryResponse toSummaryResponse(Product product, Integer quantity);
 
     ProductAvailabilityResponse toResponse(ProductAvailability productAvailability);
 }

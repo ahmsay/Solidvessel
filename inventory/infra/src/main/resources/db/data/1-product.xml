@@ -4,20 +4,37 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
     <changeSet author="ahmsay" id="solidvessel-data-1" context="data">
         <sql>
-            insert into product(id, name, brand, manufacturer, price, category, subcategory, quantity, is_available_in_region)
-            values (nextval('product_seq'), 'Clipper', 'Clipper', 'Clipper', 2.5, 'TOOL', 'HAND_TOOLS', 1, true),
-                   (nextval('product_seq'), 'Laptop', 'Lenovo', 'Lenovo', 3000, 'ELECTRONICS', 'COMPUTERS', 5, true),
-                   (nextval('product_seq'), 'Phone', 'Samsung', 'Samsung Electronics', 5, 'ELECTRONICS', 'MOBILE_PHONES', 6, true),
-                   (nextval('product_seq'), 'Skirt', 'Zara', 'Inditex', 20, 'CLOTHING', 'WOMENS_CLOTHING', 3, true),
-                   (nextval('product_seq'), 'Pants', 'Levi''s', 'Levi Strauss &amp; Co.', 500, 'CLOTHING', 'MENS_CLOTHING', 7, true),
-                   (nextval('product_seq'), 'Apple', 'Apple', 'Foxconn', 499.99, 'ELECTRONICS', 'CAMERAS', 4, false),
-                   (nextval('product_seq'), 'Ice Pick', 'K2', 'K2', 53, 'TOOL', 'HAND_TOOLS', 12, true),
-                   (nextval('product_seq'), 'Desk', 'Ikea', 'Ikea', 25, 'FURNITURE', 'OFFICE', 3, true);
+            insert into product(id, name, brand, manufacturer, price, category, subcategory, is_available_in_region)
+            values (nextval('product_seq'), 'Clipper', 'Clipper', 'Clipper', 2.5, 'TOOL', 'HAND_TOOLS', true),
+                   (nextval('product_seq'), 'Laptop', 'Lenovo', 'Lenovo', 3000, 'ELECTRONICS', 'COMPUTERS', true),
+                   (nextval('product_seq'), 'Phone', 'Samsung', 'Samsung Electronics', 5, 'ELECTRONICS', 'MOBILE_PHONES', true),
+                   (nextval('product_seq'), 'Skirt', 'Zara', 'Inditex', 20, 'CLOTHING', 'WOMENS_CLOTHING', true),
+                   (nextval('product_seq'), 'Pants', 'Levi''s', 'Levi Strauss &amp; Co.', 500, 'CLOTHING', 'MENS_CLOTHING', true),
+                   (nextval('product_seq'), 'Apple', 'Apple', 'Foxconn', 499.99, 'ELECTRONICS', 'CAMERAS', false),
+                   (nextval('product_seq'), 'Ice Pick', 'K2', 'K2', 53, 'TOOL', 'HAND_TOOLS', true),
+                   (nextval('product_seq'), 'Desk', 'Ikea', 'Ikea', 25, 'FURNITURE', 'OFFICE', true);
             insert into product_attribute(product_id, attribute_order, key, value)
             select id, 0, 'RAM', '16 GB' from product where name = 'Laptop'
             union all select id, 1, 'Storage', '512 GB' from product where name = 'Laptop'
             union all select id, 0, 'Size', 'M' from product where name = 'Skirt'
             union all select id, 1, 'Color', 'Black' from product where name = 'Skirt';
+            insert into warehouse(id, name, country, city, zip_code)
+            values (nextval('warehouse_seq'), 'Istanbul Warehouse', 'Turkey', 'Istanbul', '34000'),
+                   (nextval('warehouse_seq'), 'Hamburg Warehouse', 'Germany', 'Hamburg', '20095');
+            insert into stock(product_id, warehouse_id, quantity)
+            select product.id, warehouse.id, stock.quantity
+            from (values ('Clipper', 'Istanbul Warehouse', 1),
+                         ('Laptop', 'Istanbul Warehouse', 3),
+                         ('Laptop', 'Hamburg Warehouse', 2),
+                         ('Phone', 'Istanbul Warehouse', 6),
+                         ('Skirt', 'Hamburg Warehouse', 3),
+                         ('Pants', 'Istanbul Warehouse', 4),
+                         ('Pants', 'Hamburg Warehouse', 3),
+                         ('Apple', 'Istanbul Warehouse', 4),
+                         ('Ice Pick', 'Hamburg Warehouse', 12),
+                         ('Desk', 'Istanbul Warehouse', 3)) as stock(product_name, warehouse_name, quantity)
+                     join product on product.name = stock.product_name
+                     join warehouse on warehouse.name = stock.warehouse_name;
         </sql>
     </changeSet>
 </databaseChangeLog>

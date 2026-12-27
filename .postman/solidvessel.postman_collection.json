@@ -973,7 +973,7 @@
                   "    pm.expect(product.manufacturer).to.eql(request.manufacturer);",
                   "    pm.expect(product.category).to.eql(request.category);",
                   "    pm.expect(product.subcategory).to.eql(request.subcategory);",
-                  "    pm.expect(product.quantity).to.eql(request.quantity);",
+                  "    pm.expect(product.quantity).to.eql(0);",
                   "    pm.expect(product.attributes).to.eql(request.attributes);",
                   "});"
                 ],
@@ -993,7 +993,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1092,7 +1092,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Training Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3\n}",
+              "raw": "{\n    \"name\": \"Training Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1139,7 +1139,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"\",\n            \"value\": \"Blue\"\n        }\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"attributes\": [\n        {\n            \"key\": \"\",\n            \"value\": \"Blue\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1186,7 +1186,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        null\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"attributes\": [\n        null\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1233,7 +1233,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1280,7 +1280,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"ACTION_FIGURES\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1333,7 +1333,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"OFFICE\",\n    \"quantity\": 3,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
+              "raw": "{\n    \"name\": \"Light Saber\",\n    \"description\": \"A glowing sword\",\n    \"brand\": \"Jedi Order\",\n    \"manufacturer\": \"Kyber Works\",\n    \"price\": 13,\n    \"category\": \"TOYS\",\n    \"subcategory\": \"OFFICE\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Blue\"\n        },\n        {\n            \"key\": \"Length\",\n            \"value\": \"90 cm\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1489,7 +1489,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1591,7 +1591,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"id\": {{createdProductId}},\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": []\n}",
+              "raw": "{\n    \"id\": {{createdProductId}},\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"attributes\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1638,7 +1638,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \" \"\n        }\n    ]\n}",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"GAMING\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \" \"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1691,7 +1691,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"OFFICE\",\n    \"quantity\": 9,\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
+              "raw": "{\n    \"id\": 1,\n    \"name\": \"Dark Saber\",\n    \"description\": \"A gaming accessory\",\n    \"brand\": \"Razer\",\n    \"manufacturer\": \"Razer\",\n    \"price\": 15,\n    \"category\": \"ELECTRONICS\",\n    \"subcategory\": \"OFFICE\",\n    \"attributes\": [\n        {\n            \"key\": \"Color\",\n            \"value\": \"Black\"\n        },\n        {\n            \"key\": \"Connectivity\",\n            \"value\": \"Wireless\"\n        }\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2018,6 +2018,237 @@
                     "inventory",
                     "warehouse",
                     "{{createdWarehouseId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "stock",
+          "item": [
+            {
+              "name": "set stock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"productId\": 2,\n    \"warehouseId\": 1,\n    \"quantity\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/inventory/stock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "inventory",
+                    "stock"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get stocks of product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/inventory/stock/ofProduct/2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "inventory",
+                    "stock",
+                    "ofProduct",
+                    "2"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get stocks of warehouse",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/inventory/stock/ofWarehouse/1?pageNumber=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "inventory",
+                    "stock",
+                    "ofWarehouse",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "pageNumber",
+                      "value": "0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "10",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "set stock - negative quantity",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"productId\": 2,\n    \"warehouseId\": 1,\n    \"quantity\": -1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/inventory/stock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "inventory",
+                    "stock"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "delete warehouse - with stock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/inventory/warehouse/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "inventory",
+                    "warehouse",
+                    "1"
                   ]
                 }
               },

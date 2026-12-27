@@ -16,33 +16,32 @@ public class ProductTest {
 
     @Test
     void createNewProduct() {
-        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 5, List.of());
+        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of());
         assertNull(product.getId());
         assertEquals("macbook", product.getName());
         assertEquals("A laptop", product.getDescription());
         assertEquals("Foxconn", product.getManufacturer());
         assertEquals(1200D, product.getPrice());
         assertEquals(ProductCategory.ELECTRONICS, product.getCategory());
-        assertEquals(5, product.getQuantity());
         assertEquals(true, product.getIsAvailableInRegion());
     }
 
     @Test
     void createNewProductWithAttributes() {
         var attributes = List.of(new ProductAttribute("RAM", "16 GB"), new ProductAttribute("Storage", "512 GB"));
-        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 5, attributes);
+        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, attributes);
         assertEquals(attributes, product.getAttributes());
     }
 
     @Test
     void hasNoAttributesByDefault() {
-        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).quantity(6).build();
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).build();
         assertEquals(List.of(), product.getAttributes());
     }
 
     @Test
     void isSerializableWithAttributesForCaching() throws Exception {
-        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 5,
+        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS,
                 List.of(new ProductAttribute("RAM", "16 GB")));
         var bytes = new ByteArrayOutputStream();
         try (var output = new ObjectOutputStream(bytes)) {
@@ -54,59 +53,51 @@ public class ProductTest {
     }
 
     @Test
-    void decreaseQuantity() {
-        var product = new Product("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 5, List.of(), true);
-        product.decreaseQuantity(2);
-        assertEquals(3, product.getQuantity());
-    }
-
-    @Test
     void isInStock() {
-        var product = new Product("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 5, List.of(), true);
-        assertTrue(product.isAvailable(3).getIsAvailable());
-        assertTrue(product.isAvailable(5).getIsAvailable());
-        assertFalse(product.isAvailable(10).getIsAvailable());
-        assertEquals(UnavailableReason.NOT_IN_STOCKS, product.isAvailable(10).getUnavailableReason());
+        var product = new Product("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of(), true);
+        assertTrue(product.isAvailable(3, 5).getIsAvailable());
+        assertTrue(product.isAvailable(5, 5).getIsAvailable());
+        assertFalse(product.isAvailable(10, 5).getIsAvailable());
+        assertEquals(UnavailableReason.NOT_IN_STOCKS, product.isAvailable(10, 5).getUnavailableReason());
     }
 
     @Test
     void isAvailableInRegion() {
-        var product1 = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).isAvailableInRegion(true).build();
-        var product2 = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).isAvailableInRegion(false).build();
-        assertTrue(product1.isAvailable(3).getIsAvailable());
-        var availability = product2.isAvailable(3);
+        var product1 = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).isAvailableInRegion(true).build();
+        var product2 = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).isAvailableInRegion(false).build();
+        assertTrue(product1.isAvailable(3, 5).getIsAvailable());
+        var availability = product2.isAvailable(3, 5);
         assertFalse(availability.getIsAvailable());
         assertEquals(UnavailableReason.NOT_AVAILABLE_IN_REGION, availability.getUnavailableReason());
     }
 
     @Test
     void update() {
-        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).build();
-        product.update(new UpdateProductCommand(1L, "milk", "A desk accessory", "Ikea", "Ikea", 15D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 6, List.of()));
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).build();
+        product.update(new UpdateProductCommand(1L, "milk", "A desk accessory", "Ikea", "Ikea", 15D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, List.of()));
         assertEquals("milk", product.getName());
         assertEquals("A desk accessory", product.getDescription());
         assertEquals("Ikea", product.getManufacturer());
         assertEquals(15D, product.getPrice());
         assertEquals(ProductCategory.FURNITURE, product.getCategory());
-        assertEquals(6, product.getQuantity());
         assertEquals(true, product.getIsAvailableInRegion());
     }
 
     @Test
     void updateReplacesAttributes() {
-        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6)
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING)
                 .attributes(List.of(new ProductAttribute("Size", "M"))).build();
         var attributes = List.of(new ProductAttribute("Color", "Black"));
-        product.update(new UpdateProductCommand(1L, "shirt", null, "Zara", "Inditex", 5D, ProductCategory.CLOTHING, ProductSubcategory.MENS_CLOTHING, 6, attributes));
+        product.update(new UpdateProductCommand(1L, "shirt", null, "Zara", "Inditex", 5D, ProductCategory.CLOTHING, ProductSubcategory.MENS_CLOTHING, attributes));
         assertEquals(attributes, product.getAttributes());
     }
 
     @Test
     void changeAvailability() {
-        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).build();
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).build();
         product.changeAvailability(false);
 
-        var availability = product.isAvailable(0);
+        var availability = product.isAvailable(0, 0);
         assertFalse(availability.getIsAvailable());
         assertEquals(UnavailableReason.NOT_AVAILABLE_IN_REGION, availability.getUnavailableReason());
     }
@@ -114,7 +105,7 @@ public class ProductTest {
     @Test
     void createsProductWithSubcategory() {
         var product = Product.newProduct("phone", "A mobile phone", "Samsung", "Samsung Electronics", 500D, ProductCategory.ELECTRONICS,
-                ProductSubcategory.MOBILE_PHONES, 2, List.of());
+                ProductSubcategory.MOBILE_PHONES, List.of());
 
         assertEquals(ProductSubcategory.MOBILE_PHONES, product.getSubcategory());
     }
@@ -122,15 +113,15 @@ public class ProductTest {
     @Test
     void rejectsSubcategoryFromAnotherCategory() {
         var exception = assertThrows(InventoryDomainException.class, () -> Product.newProduct("phone", "A mobile phone", "Samsung", "Samsung Electronics", 500D,
-                ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, 2, List.of()));
+                ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, List.of()));
         assertEquals("Subcategory does not belong to the selected category.", exception.getMessage());
     }
 
     @Test
     void updateRejectsSubcategoryFromAnotherCategoryWithoutChangingProduct() {
-        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).quantity(6).build();
+        var product = Product.builder().id(1L).name("shirt").price(5D).category(ProductCategory.CLOTHING).subcategory(ProductSubcategory.MENS_CLOTHING).build();
         var command = new UpdateProductCommand(1L, "phone", null, "Samsung", "Samsung Electronics", 500D, ProductCategory.ELECTRONICS,
-                ProductSubcategory.OFFICE, 2, List.of());
+                ProductSubcategory.OFFICE, List.of());
 
         assertThrows(InventoryDomainException.class, () -> product.update(command));
         assertEquals("shirt", product.getName());

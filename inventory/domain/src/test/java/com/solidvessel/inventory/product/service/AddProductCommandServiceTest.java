@@ -20,9 +20,9 @@ public class AddProductCommandServiceTest extends BaseUnitTest {
 
     @Test
     void addProduct() {
-        var command = new AddProductCommand("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 3, List.of());
+        var command = new AddProductCommand("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of());
         var commandService = new AddProductCommandService(productPort);
         commandService.execute(command);
-        verify(productPort).save(new Product("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 3, List.of(), true));
+        verify(productPort).save(new Product("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, List.of(), true));
     }
 }
