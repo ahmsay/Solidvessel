@@ -12,6 +12,7 @@ import com.solidvessel.inventory.product.port.ProductQueryPort;
 import com.solidvessel.inventory.product.service.*;
 import com.solidvessel.inventory.product.service.command.DeleteProductCommand;
 import com.solidvessel.inventory.product.service.command.DeleteProductsCommand;
+import com.solidvessel.inventory.stock.port.StockQueryPort;
 import com.solidvessel.shared.query.QueryOptions;
 import com.solidvessel.shared.service.OperationResult;
 import com.solidvessel.shared.test.controller.BaseControllerTest;
@@ -26,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -41,6 +43,9 @@ public class ProductControllerTest extends BaseControllerTest {
 
     @MockitoBean
     private ProductQueryPort productQueryPort;
+
+    @MockitoBean
+    private StockQueryPort stockQueryPort;
 
     @MockitoBean
     private AddProductCommandService addProductCommandService;
@@ -67,82 +72,91 @@ public class ProductControllerTest extends BaseControllerTest {
     @WithMockCustomer
     void getProducts() throws Exception {
         var queryOptions = new QueryOptions(0);
-        var products = List.of(Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 10, List.of()));
+        var products = List.of(Product.builder().id(1L).name("macbook").price(1200D).category(ProductCategory.ELECTRONICS).build());
+        when(stockQueryPort.getTotalQuantities(List.of(1L))).thenReturn(Map.of(1L, 10));
         when(productQueryPort.getProducts(queryOptions)).thenReturn(products);
         MvcResult mvcResult = mockMvc.perform(
                 get("/product")
                         .param("pageNumber", "0")
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andExpect(jsonPath("$[0].attributes").doesNotExist()).andReturn();
-        assertEquals(bodyOf(products.stream().map(productWebMapper::toSummaryResponse).toList()), bodyOf(mvcResult));
+        assertEquals(bodyOf(List.of(productWebMapper.toSummaryResponse(products.getFirst(), 10))), bodyOf(mvcResult));
     }
 
     @Test
     @WithMockCustomer
     void getProductById() throws Exception {
-        var product = Product.newProduct("macbook", "A laptop", "Apple", "Foxconn", 1200D, ProductCategory.ELECTRONICS, ProductSubcategory.COMPUTERS, 10,
-                List.of(new ProductAttribute("RAM", "16 GB")));
+        var product = Product.builder().id(1L).name("macbook").price(1200D).category(ProductCategory.ELECTRONICS)
+                .attributes(List.of(new ProductAttribute("RAM", "16 GB"))).build();
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(10);
         when(productQueryPort.getById(1L)).thenReturn(product);
         MvcResult mvcResult = mockMvc.perform(
                 get("/product/1")
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andExpect(jsonPath("$.attributes[0].key").value("RAM")).andReturn();
-        assertEquals(bodyOf(productWebMapper.toResponse(product)), bodyOf(mvcResult));
+        assertEquals(bodyOf(productWebMapper.toResponse(product, 10)), bodyOf(mvcResult));
     }
 
     @Test
     @WithMockCustomer
     void getProductsByIds() throws Exception {
         var products = List.of(
-                Product.builder().id(1L).name("macbook").price(1200D).category(ProductCategory.ELECTRONICS).quantity(10).build(),
-                Product.builder().id(2L).name("shirt").price(20D).category(ProductCategory.CLOTHING).quantity(5).build()
+                Product.builder().id(1L).name("macbook").price(1200D).category(ProductCategory.ELECTRONICS).build(),
+                Product.builder().id(2L).name("shirt").price(20D).category(ProductCategory.CLOTHING).build()
         );
         when(productQueryPort.getByIds(List.of(1L, 2L))).thenReturn(products);
+        when(stockQueryPort.getTotalQuantities(List.of(1L, 2L))).thenReturn(Map.of(1L, 10));
         MvcResult mvcResult = mockMvc.perform(
                 get("/product/ids")
                         .queryParam("ids", "1", "2")
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andExpect(jsonPath("$[0].attributes").doesNotExist()).andReturn();
-        assertEquals(bodyOf(products.stream().map(productWebMapper::toSummaryResponse).toList()), bodyOf(mvcResult));
+        assertEquals(bodyOf(List.of(
+                productWebMapper.toSummaryResponse(products.getFirst(), 10),
+                productWebMapper.toSummaryResponse(products.getLast(), 0)
+        )), bodyOf(mvcResult));
     }
 
     @Test
     @WithMockManager
     void addProduct() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5, List.of());
-        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).quantity(5).build();
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, List.of());
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(5);
+        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).build();
         when(addProductCommandService.execute(request.toCommand())).thenReturn(savedProduct);
         MvcResult mvcResult = mockMvc.perform(
                 post("/product")
                         .content(bodyOf(request))
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andReturn();
-        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct)), bodyOf(mvcResult));
+        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct, 5)), bodyOf(mvcResult));
     }
 
     @Test
     @WithMockManager
     void addProductWithAttributes() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5,
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE,
                 List.of(new ProductAttributeRequest("Width", "120 cm"), new ProductAttributeRequest("Color", "White")));
         var attributes = List.of(new ProductAttribute("Width", "120 cm"), new ProductAttribute("Color", "White"));
         assertEquals(attributes, request.toCommand().attributes());
-        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).quantity(5).attributes(attributes).build();
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(5);
+        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).attributes(attributes).build();
         when(addProductCommandService.execute(request.toCommand())).thenReturn(savedProduct);
         MvcResult mvcResult = mockMvc.perform(
                 post("/product")
                         .content(bodyOf(request))
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andExpect(jsonPath("$.attributes[0].key").value("Width")).andExpect(jsonPath("$.attributes[1].value").value("White")).andReturn();
-        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct)), bodyOf(mvcResult));
+        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct, 5)), bodyOf(mvcResult));
     }
 
     @Test
     @WithMockManager
     void addProductWithoutAttributes() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5, null);
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, null);
         assertEquals(List.of(), request.toCommand().attributes());
-        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).quantity(5).build();
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(5);
+        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).build();
         when(addProductCommandService.execute(request.toCommand())).thenReturn(savedProduct);
         mockMvc.perform(
                 post("/product")
@@ -154,7 +168,7 @@ public class ProductControllerTest extends BaseControllerTest {
     @Test
     @WithMockManager
     void addProductWithBlankAttributeKey() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5,
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE,
                 List.of(new ProductAttributeRequest(" ", "120 cm")));
         mockMvc.perform(
                 post("/product")
@@ -166,7 +180,7 @@ public class ProductControllerTest extends BaseControllerTest {
     @Test
     @WithMockManager
     void addProductWithSubcategoryFromAnotherCategory() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, 5, null);
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", "Ikea", 150D, ProductCategory.ELECTRONICS, ProductSubcategory.OFFICE, null);
         when(addProductCommandService.execute(request.toCommand())).thenAnswer(invocation -> request.toCommand().toDomainModel());
         mockMvc.perform(
                 post("/product")
@@ -179,7 +193,7 @@ public class ProductControllerTest extends BaseControllerTest {
     @Test
     @WithMockManager
     void addProductWithoutManufacturer() throws Exception {
-        var request = new AddProductRequest("desk", "An office desk", "Ikea", null, 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, 5, null);
+        var request = new AddProductRequest("desk", "An office desk", "Ikea", null, 150D, ProductCategory.FURNITURE, ProductSubcategory.OFFICE, null);
         mockMvc.perform(
                 post("/product")
                         .content(bodyOf(request))
@@ -190,7 +204,8 @@ public class ProductControllerTest extends BaseControllerTest {
     @Test
     @WithMockCustomer
     void isProductAvailable() throws Exception {
-        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).quantity(5).build();
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(5);
+        var savedProduct = Product.builder().id(1L).name("desk").price(150D).category(ProductCategory.FURNITURE).build();
         when(productQueryPort.getById(1L)).thenReturn(savedProduct);
         MvcResult mvcResult = mockMvc.perform(
                 get("/product/1/isAvailable")
@@ -230,15 +245,16 @@ public class ProductControllerTest extends BaseControllerTest {
     @Test
     @WithMockManager
     void updateProduct() throws Exception {
-        var request = new UpdateProductRequest(1L, "Dark Saber", "A gaming accessory", "Razer", "Razer", 15D, ProductCategory.ELECTRONICS, ProductSubcategory.GAMING, 9, List.of());
-        var savedProduct = Product.builder().id(1L).name("Dark Saber").price(15D).category(ProductCategory.ELECTRONICS).quantity(9).build();
+        var request = new UpdateProductRequest(1L, "Dark Saber", "A gaming accessory", "Razer", "Razer", 15D, ProductCategory.ELECTRONICS, ProductSubcategory.GAMING, List.of());
+        when(stockQueryPort.getTotalQuantity(1L)).thenReturn(5);
+        var savedProduct = Product.builder().id(1L).name("Dark Saber").price(15D).category(ProductCategory.ELECTRONICS).build();
         when(updateProductCommandService.execute(request.toCommand())).thenReturn(savedProduct);
         MvcResult mvcResult = mockMvc.perform(
                 put("/product")
                         .content(bodyOf(request))
                         .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk()).andReturn();
-        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct)), bodyOf(mvcResult));
+        assertEquals(bodyOf(productWebMapper.toResponse(savedProduct, 5)), bodyOf(mvcResult));
     }
 
     @Test

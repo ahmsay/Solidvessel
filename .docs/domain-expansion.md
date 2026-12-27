@@ -58,7 +58,7 @@ This introduces seller onboarding, commissions, settlements, disputes, and split
 
 ## 3. Inventory and Warehousing
 
-The current inventory model only tracks product quantity and regional availability.
+The current inventory model only tracks product quantity per warehouse and regional availability.
 
 Add:
 

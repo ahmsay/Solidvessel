@@ -22,35 +22,30 @@ public class Product extends DomainModel {
     private Double price;
     private ProductCategory category;
     private ProductSubcategory subcategory;
-    private Integer quantity;
     @Builder.Default
     private List<ProductAttribute> attributes = List.of();
     @Builder.Default
     private Boolean isAvailableInRegion = true;
 
     public static Product newProduct(String name, String description, String brand, String manufacturer, Double price,
-                                     ProductCategory category, ProductSubcategory subcategory, Integer quantity,
+                                     ProductCategory category, ProductSubcategory subcategory,
                                      List<ProductAttribute> attributes) {
         validateSubcategory(category, subcategory);
-        return new Product(name, description, brand, manufacturer, price, category, subcategory, quantity, attributes, true);
+        return new Product(name, description, brand, manufacturer, price, category, subcategory, attributes, true);
     }
 
-    public void decreaseQuantity(Integer boughtQuantity) {
-        quantity = quantity - boughtQuantity;
-    }
-
-    private ProductAvailability isAvailableInStock(Integer desiredQuantity) {
-        if (desiredQuantity > quantity) {
+    private ProductAvailability isAvailableInStock(Integer desiredQuantity, Integer stockQuantity) {
+        if (desiredQuantity > stockQuantity) {
             return ProductAvailability.notInStocks();
         }
         return ProductAvailability.available();
     }
 
-    public ProductAvailability isAvailable(Integer desiredQuantity) {
+    public ProductAvailability isAvailable(Integer desiredQuantity, Integer stockQuantity) {
         if (!isAvailableInRegion) {
             return ProductAvailability.notAvailableInRegion();
         }
-        return isAvailableInStock(desiredQuantity);
+        return isAvailableInStock(desiredQuantity, stockQuantity);
     }
 
     public void update(UpdateProductCommand command) {
@@ -62,7 +57,6 @@ public class Product extends DomainModel {
         this.price = command.price();
         this.category = command.category();
         this.subcategory = command.subcategory();
-        this.quantity = command.quantity();
         this.attributes = command.attributes();
     }
 

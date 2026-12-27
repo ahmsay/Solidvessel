@@ -18,7 +18,6 @@
                 price                  numeric(10, 2) not null,
                 category               varchar(50)    not null,
                 subcategory            varchar(50)    not null,
-                quantity               int            not null,
                 is_available_in_region boolean        not null default true
             );
             create table product_attribute
@@ -41,6 +40,19 @@
                 city               varchar(100) not null,
                 zip_code           varchar(10)  not null
             );
+            create sequence stock_seq start 1 increment 1;
+            create table stock
+            (
+                id                 bigint    not null default nextval('stock_seq'::regclass) primary key,
+                created_date       timestamp not null default now(),
+                last_modified_date timestamp,
+                version            int       not null default 0,
+                product_id         bigint    not null references product on delete cascade,
+                warehouse_id       bigint    not null references warehouse on delete cascade,
+                quantity           int       not null check (quantity >= 0),
+                unique (product_id, warehouse_id)
+            );
+            create index stock_warehouse_id_idx on stock (warehouse_id);
         </sql>
     </changeSet>
 </databaseChangeLog>

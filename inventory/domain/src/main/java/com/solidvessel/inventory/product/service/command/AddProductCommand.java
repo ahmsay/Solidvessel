@@ -9,9 +9,9 @@ import java.util.List;
 
 public record AddProductCommand(String name, String description, String brand, String manufacturer, Double price,
                                 ProductCategory category,
-                                ProductSubcategory subcategory, Integer quantity, List<ProductAttribute> attributes) {
+                                ProductSubcategory subcategory, List<ProductAttribute> attributes) {
 
     public Product toDomainModel() {
-        return Product.newProduct(name, description, brand, manufacturer, price, category, subcategory, quantity, attributes);
+        return Product.newProduct(name, description, brand, manufacturer, price, category, subcategory, attributes);
     }
 }

@@ -48,9 +48,6 @@ public class ProductJpaEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private ProductSubcategory subcategory;
 
-    @NotNull
-    private Integer quantity;
-
     @ElementCollection
     @CollectionTable(name = "product_attribute", joinColumns = @JoinColumn(name = "product_id"))
     @OrderColumn(name = "attribute_order")

@@ -20,6 +20,6 @@ public class ChangeProductAvailabilityCommandService implements CommandService<C
         var product = productQueryPort.getById(command.id());
         product.changeAvailability(command.isAvailable());
         productPort.save(product);
-        return product.isAvailable(0);
+        return product.isAvailable(0, 0);
     }
 }
